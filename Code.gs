@@ -20,7 +20,7 @@ function emailAlertas_() { return Session.getEffectiveUser().getEmail(); }  // l
 
 const SITES = [
   { id: 'oasis',    name: 'Esencias Oasis',     baseUrl: 'https://esenciasoasis.com',     type: 'tiendanube' },
-  { id: 'west',     name: 'West Import',        baseUrl: 'https://westimportshop.com',    type: 'shopify' },
+  { id: 'paris',     name: 'Paris Perfumeria (ex West Import)',        baseUrl: 'https://westimportshop.com',    type: 'shopify', antes: ['West Import'] },
   { id: 'rincon',   name: 'Rincón Perfumado',   baseUrl: 'https://rinconperfumado.com',   type: 'woocommerce' },
   { id: 'toms',     name: "Tom's Parfum Club",  baseUrl: 'https://tomsparfumclub.com.ar', type: 'tiendanube' },
   { id: 'vaphouse', name: 'Vaphouse (Pency)',   baseUrl: 'https://pency.app/vaphouse',    type: 'pency' },
@@ -1617,7 +1617,7 @@ function vaciarSeguimiento() {
 
 
 /* =========================================================
- * SHOPIFY (West Import)
+ * SHOPIFY Paris Perfumeria (ex West Import)
  * Usa el endpoint público de sugerencias de búsqueda.
  * ========================================================= */
 function scrapeShopify_(site, query) {
@@ -1635,7 +1635,7 @@ function scrapeShopify_(site, query) {
     if (inStock === null) {
       // Re-chequeamos contra la ficha real. Si ahí confirma disponible, lo damos por bueno.
       // Si la ficha TAMBIÉN dice que no hay, no lo marcamos como "sin stock" seguro
-      // (West Import viene mostrando falsos negativos), queda como "no lo sabemos".
+      // (Paris Perfumeria viene mostrando falsos negativos), queda como "no lo sabemos".
       const confirmado = verificarStockShopify_(site.baseUrl + p.url);
       inStock = confirmado ? true : null;
     }
@@ -2264,7 +2264,7 @@ function obtenerLinkCarritoShopify(productUrl, cantidad) {
     return null;
   }
 }
-function obtenerLinkCarritoMultipleWest(items) {
+function obtenerLinkCarritoMultipleParis(items) {
   try {
     const partes = [];
     let baseUrl = null;
@@ -2378,14 +2378,14 @@ function debugHuelepectacularStockBug2() {
   Logger.log(html.substring(idx + 700, idx + 1300));
 }
 
-function debugWestBhararaKingSoleil() {
+function debugParisBhararaKingSoleil() {
   const url = 'https://westimportshop.com/products/bharara-king-soleil-edp-100ml.json';
   const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   Logger.log('HTTP: ' + res.getResponseCode());
   Logger.log(res.getContentText());
 }
 
-function debugWestBhararaKingSoleilCorto() {
+function debugParisBhararaKingSoleilCorto() {
   const url = 'https://westimportshop.com/products/bharara-king-soleil-edp-100ml.json';
   const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   const data = JSON.parse(res.getContentText());
@@ -2397,7 +2397,7 @@ function debugWestBhararaKingSoleilCorto() {
   });
 }
 
-function debugWestBhararaOnyx() {
+function debugParisBhararaOnyx() {
   const url = 'https://westimportshop.com/products/bharara-onyx-edp-100ml.js';
   const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   const data = JSON.parse(res.getContentText());
@@ -2634,7 +2634,7 @@ function debugOasisConfigGlobal() {
     Logger.log('¿Tiene "' + clave + '"? ' + html.includes(clave));
   });
 }
-function debugWestPorcentajeEnBusqueda() {
+function debugParisPorcentajeEnBusqueda() {
   const url = 'https://westimportshop.com/search/suggest.json?q=mandarin+sky&resources[type]=product&resources[limit]=10&resources[options][unavailable_products]=show';
   const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
   const texto = res.getContentText();
@@ -2644,7 +2644,7 @@ function debugWestPorcentajeEnBusqueda() {
   Logger.log('¿Tiene "compare_at_price"? ' + texto.includes('compare_at_price'));
 }
 function debugPorcentajesTransferencia2() {
-  const ids = ['oasis', 'toms', 'ambrosia', 'west'];
+  const ids = ['oasis', 'toms', 'ambrosia', 'paris'];
   ids.forEach(function (id) {
     const site = SITES.find(function (s) { return s.id === id; });
     if (!site) { Logger.log(id + ': no encontrado en SITES'); return; }
@@ -2676,7 +2676,7 @@ function obtenerPorcentajeTransferencia_(site) {
         const match = resProducto.getContentText().match(/(\d+)%\s*de descuento/i);
         if (match) porcentaje = Number(match[1]);
       }
-    } else if (site.id === 'west') {
+    } else if (site.id === 'paris') {
       const res = UrlFetchApp.fetch(site.baseUrl + '/products/armaf-odyssey-mandarin-sky-100ml-man', { muteHttpExceptions: true });
       const match = res.getContentText().match(/(\d+)%\s*Transferencia/i);
       if (match) porcentaje = Number(match[1]);
@@ -2761,11 +2761,11 @@ function debugOasisTextoDescuento() {
 }
 function debugLimpiarCacheYProbar() {
   const cache = CacheService.getScriptCache();
-  ['oasis', 'toms', 'ambrosia', 'west'].forEach(function (id) {
+  ['oasis', 'toms', 'ambrosia', 'paris'].forEach(function (id) {
     cache.remove('transferPct_' + id);
   });
 
-  const ids = ['oasis', 'toms', 'ambrosia', 'west'];
+  const ids = ['oasis', 'toms', 'ambrosia', 'paris'];
   ids.forEach(function (id) {
     const site = SITES.find(function (s) { return s.id === id; });
     Logger.log(site.name + ': ' + obtenerPorcentajeTransferencia_(site) + '%');
@@ -2903,7 +2903,8 @@ const TIPOS_VERIFICABLES = { tiendanube: true, empretienda: true };
 
 function sitioPorNombre_(nombre) {
   for (let i = 0; i < SITES.length; i++) {
-    if (SITES[i].name === nombre) return SITES[i];
+    // `antes`: nombres viejos de la tienda, que siguen escritos en la planilla.
+    if (SITES[i].name === nombre || (SITES[i].antes || []).indexOf(nombre) !== -1) return SITES[i];
   }
   return null;
 }

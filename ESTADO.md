@@ -8,9 +8,10 @@ las conversaciones no lo son.
 - `Code.gs`: backend en Apps Script (scrapers, revisión diaria, mail, planilla).
 - `Index.html`: la pantalla.
 - `README.md`: cómo funciona cada pieza y por qué.
+- Se publica con `clasp`. El usuario también edita en el editor web: antes de subir, bajar el
+  proyecto a otra carpeta y comparar. En vivo el backend se llama `Código.js` y todo está en LF.
 - Los datos viven en una planilla de Google (pestañas `Favoritos`, `Seguimiento`, `Historial`,
-  `Historial mensual`); el código se pega a mano en el proyecto de Apps Script y hay que crear una
-  **versión nueva** de la implementación para que se vea.
+  `Historial mensual`).
 
 ## Qué se hizo (octubre 2026)
 
@@ -45,17 +46,21 @@ las duraciones en **Ejecuciones** y la cantidad total de búsquedas guardadas):
 - El tope se mira antes de empezar cada búsqueda: una que arranca cerca de los 320 s puede pasar
   los 6 minutos y cortar la corrida antes del mail.
 
-Datos del usuario (2/12/2026): 6 búsquedas en Vigilancia y 17 productos en Siguiendo; es la
-primera vez que llega este aviso. O sea que ese día solo entró 1 de 6 búsquedas, pero no era lo
-habitual: probablemente una corrida lenta (alguna tienda demorando). Si se repite, aplicar lo
-propuesto.
+Datos del usuario (2/12/2026): 6 búsquedas en Vigilancia y 17 productos en Siguiendo; primera
+vez que llega el aviso. En Ejecuciones, las últimas corridas (casi a las 10): 133 s y 334 s. La de
+334 s está en el límite. Falta confirmar que las dos sean de `revisarFavoritosYAlertar` (dos en la
+misma mañana indicaría un disparador duplicado).
 
-**Hecho el 2/12/2026** (falta pegar `Code.gs` y crear versión nueva): Vigilancia empieza por la
-búsqueda que hace más que no se revisa (columna `Última revisión` de `Favoritos`) y el asunto del
-mail dice "Comparador de perfumes". No hace falta repetir `activarRevisionDiaria()`.
+**Hecho y publicado el 2/12/2026 con clasp (versión 68):** Vigilancia empieza por la búsqueda que
+hace más que no se revisa (columna `Última revisión` de `Favoritos`) y el asunto del mail dice
+"Comparador de perfumes".
 
-Pendiente: el usuario mira en **Ejecuciones** cuánto duran las corridas. Solo si suelen durar 5
-minutos o más, darle a Vigilancia un disparador propio a otra hora.
+**West Import ahora se llama Paris Perfumeria** (cambio hecho por el usuario en el editor, versión
+67, que no estaba en el repo). El cambio de nombre había dejado sin revisar los productos guardados
+como "West Import" y sin botones de compra; arreglado en la 68 (`antes` en `SITES`, `esParis` en
+`Index.html`).
+
+Propuesto, esperando decisión: disparador propio para Vigilancia a otra hora.
 
 ## Pendiente
 

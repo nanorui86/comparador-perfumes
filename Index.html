@@ -718,7 +718,7 @@ const MARCAS_FALLBACK = ['Lattafa', 'Afnan', 'Armaf', 'Ard Al Zaafaran', 'Al Har
 
 const SITIOS_FALLBACK = [
   { name: 'Esencias Oasis',     url: 'https://esenciasoasis.com' },
-  { name: 'West Import',        url: 'https://westimportshop.com' },
+  { name: 'Paris Perfumeria (antes west)',        url: 'https://westimportshop.com' },
   { name: 'Rincón Perfumado',   url: 'https://rinconperfumado.com' },
   { name: "Tom's Parfum Club",  url: 'https://tomsparfumclub.com.ar' },
   { name: 'Vaphouse',           url: 'https://pency.app/vaphouse' },
@@ -1212,8 +1212,8 @@ function filaHtml(r, idx, rank, esMejor, extraMeta) {
   const btnSeguir = '<button class="icon-btn' + (yaEsta ? ' added' : '') + '" onclick="seguirDesdeLista(' + idx + ', this)">' +
                      (yaEsta ? '✓ Siguiendo' : '📉 Seguir') + '</button>';
 
-  const btnComprar = r.site === 'West Import'
-    ? '<button class="icon-btn buy" onclick="irAlCarritoWest(' + idx + ')">🛒 Comprar</button>'
+  const btnComprar = esParis(r.site)
+    ? '<button class="icon-btn buy" onclick="irAlCarritoParis(' + idx + ')">🛒 Comprar</button>'
     : '';
 
   const rankHtml = rank != null
@@ -1844,10 +1844,10 @@ function pintarSeguimiento() {
     html += '</div>';
   });
 
-  const west = seguimiento.filter(function (s) { return s.site === 'West Import'; });
-  if (west.length) {
-    html += '<button class="btn wide-btn" onclick="irAlCarritoMultipleWest()">🛒 Mandar los ' +
-            west.length + ' de West Import a su carrito</button>';
+  const paris = seguimiento.filter(function (s) { return esParis(s.site); });
+  if (paris.length) {
+    html += '<button class="btn wide-btn" onclick="irAlCarritoMultipleParis()">🛒 Mandar los ' +
+            paris.length + ' de Paris Perfumeria a su carrito</button>';
   }
   html += '<button class="mini-btn danger" style="margin-top:12px" ' +
           'onclick="vaciarSeguimientoConfirm()">Dejar de seguir todo</button>';
@@ -2007,9 +2007,14 @@ function toggleDock() {
   guardarPrefs();
 }
 
-/* ============ compra directa West Import ============ */
+/* ============ compra directa Paris Perfumeria (ex West Import) ============ */
 
-function irAlCarritoWest(i) {
+// Vale el nombre actual y el viejo, que sigue escrito en lo que ya estaba guardado.
+function esParis(nombre) {
+  return nombre === 'Paris Perfumeria (ex West Import)' || nombre === 'West Import';
+}
+
+function irAlCarritoParis(i) {
   const r = visibles[i];
   if (!r) return;
   google.script.run.withSuccessHandler(function (link) {
@@ -2022,15 +2027,15 @@ function irAlCarritoWest(i) {
   }).obtenerLinkCarritoShopify(r.url, 1);
 }
 
-function irAlCarritoMultipleWest() {
-  const itemsWest = seguimiento
-    .filter(function (s) { return s.site === 'West Import'; })
+function irAlCarritoMultipleParis() {
+  const itemsParis = seguimiento
+    .filter(function (s) { return esParis(s.site); })
     .map(function (s) { return { url: s.url, cantidad: 1 }; });
 
   google.script.run.withSuccessHandler(function (link) {
     if (link) window.open(link, '_blank');
     else alert('No pude armar el link. Intentá agregarlos de a uno.');
-  }).obtenerLinkCarritoMultipleWest(itemsWest);
+  }).obtenerLinkCarritoMultipleParis(itemsParis);
 }
 
 
