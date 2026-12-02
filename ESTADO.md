@@ -45,23 +45,20 @@ las duraciones en **Ejecuciones** y la cantidad total de búsquedas guardadas):
 - El tope se mira antes de empezar cada búsqueda: una que arranca cerca de los 320 s puede pasar
   los 6 minutos y cortar la corrida antes del mail.
 
+Datos del usuario (2/12/2026): 6 búsquedas en Vigilancia y 17 productos en Siguiendo; es la
+primera vez que llega este aviso. O sea que ese día solo entró 1 de 6 búsquedas, pero no era lo
+habitual: probablemente una corrida lenta (alguna tienda demorando). Si se repite, aplicar lo
+propuesto.
+
 Propuesto, esperando decisión: disparador propio para Vigilancia a otra hora; empezar por las que
 hace más que no se revisan; poner "Comparador de perfumes" en el asunto del mail.
 
 ## Pendiente
 
-1. **West Import (decidido el 30/10/2026: se deja como está y se rechequea pasado el Cyber
-   Monday).** Sus descuentos (Cyber Monday desde el 2/11/2026, efectivo y transferencia, listas
-   mayoristas) no están en ningún dato de la página. También se probó el carrito de prueba de
-   Shopify (`/cart/add.js` + `/cart.js`): devuelve el precio de lista sin descuento, así que
-   tampoco sirve para averiguarlo. Hoy se muestra su precio de lista. Si hay que reflejarlo, se
-   carga a mano con `descuentoTransferencia` en `SITES` una vez confirmado el porcentaje real
-   (se confirma mirando el pago en la web, no en el código).
+1. **West Import:** se muestra su precio de lista. El 2/12/2026 el usuario pidió no ocuparse más;
+   no volver a preguntar (si algún día hay un porcentaje fijo: `descuentoTransferencia` en `SITES`).
 2. ~~Desplegar~~ y ~~`probarMail()`~~: hechos el 30/10/2026 (el mail de prueba llegó).
-3. **Lunes 2/11/2026:** mirar en **Ejecuciones** si `revisarFavoritosYAlertar` corrió el fin de
-   semana y a las 9 de ese día; si no hay ninguna corrida, ejecutar `activarRevisionDiaria()` una
-   vez y revisar **Activadores**. Ese mismo día arranca el Cyber Monday: aprovechar para mirar el
-   descuento real de West Import en su pago (ver punto 1).
+3. ~~Confirmar que el disparador diario corre~~: confirmado por el mail recibido el 2/12/2026.
 4. Después de desplegar, los productos de Idalium ya seguidos pueden mostrar una "baja" de golpe:
    es la corrección del precio, no una baja real.
 5. Rincón Perfumado (WooCommerce) era la próxima candidata a compra directa al carrito.
