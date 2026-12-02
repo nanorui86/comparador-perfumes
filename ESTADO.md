@@ -60,8 +60,13 @@ hace más que no se revisa (columna `Última revisión` de `Favoritos`) y el asu
 como "West Import" y sin botones de compra; arreglado en la 68 (`antes` en `SITES`, `esParis` en
 `Index.html`).
 
-Propuesto, esperando decisión: disparador propio para Vigilancia a otra hora (habría que correr una
-vez la función que crea los disparadores, desde el editor).
+**Horario propio para Vigilancia, publicado el 2/12/2026 (versión 69):** Siguiendo cerca de las 9
+(`revisarFavoritosYAlertar`) y Vigilancia cerca de las 11 (`revisarVigilanciaYAlertar`), cada una
+con su mail. En Ejecuciones había dos corridas de la función vieja la misma mañana (133 s y 334 s):
+indica un disparador duplicado.
+
+**Falta (usuario):** ejecutar `activarRevisionDiaria` una vez desde el editor y mirar que en
+**Activadores** queden exactamente dos filas. Hasta entonces la corrida vieja revisa las dos cosas.
 
 ## Pendiente
 

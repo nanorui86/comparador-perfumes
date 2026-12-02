@@ -750,6 +750,22 @@ function resumirPorMes_(filas) {
  * productos que estás siguiendo.
  */
 function revisarFavoritosYAlertar() {
+  // Revisa Siguiendo. Conserva el nombre porque los disparadores ya creados apuntan
+  // acá. Mientras no exista el disparador propio de Vigilancia, revisa también eso:
+  // así no se deja de mirar hasta que se ejecute `activarRevisionDiaria`.
+  conCandado_(function () {
+    revisionDiaria_({ seguimiento: true, vigilancia: !hayDisparador_(FUNCION_VIGILANCIA) });
+  });
+}
+
+/** Revisa las búsquedas guardadas, con sus propios 6 minutos. */
+function revisarVigilanciaYAlertar() {
+  conCandado_(function () {
+    revisionDiaria_({ vigilancia: true });
+  });
+}
+
+function conCandado_(tarea) {
   // Si por cualquier motivo hay dos corridas a la vez (un disparador duplicado, una
   // corrida que se alargó), la segunda se corta: las dos mandarían el mismo mail.
   const lock = LockService.getScriptLock();
@@ -758,15 +774,24 @@ function revisarFavoritosYAlertar() {
     return;
   }
   try {
-    revisionDiaria_();
+    tarea();
   } finally {
     lock.releaseLock();
   }
 }
 
-// Tiempo máximo para revisar las búsquedas guardadas, contado desde que arranca la
-// corrida. Apps Script corta a los 6 minutos y hace falta margen para mandar el mail.
-const LIMITE_REVISION_MS = 320000;
+function hayDisparador_(funcion) {
+  return ScriptApp.getProjectTriggers().some(function (t) {
+    return t.getHandlerFunction() === funcion;
+  });
+}
+
+const FUNCION_VIGILANCIA = 'revisarVigilanciaYAlertar';
+
+// Pasado este tiempo desde que arranca la corrida no se empieza otra búsqueda
+// guardada. Apps Script corta a los 6 minutos: queda margen para que termine la que
+// está en curso y salga el mail.
+const LIMITE_REVISION_MS = 280000;
 
 /**
  * Lo importante de este orden: los avisos se MANDAN primero y recién después se
@@ -774,13 +799,13 @@ const LIMITE_REVISION_MS = 320000;
  * revisión; si el mail fallaba, o el script se cortaba por tiempo, el aviso quedaba
  * "ya enviado" sin haber salido y no volvía a avisarse nunca.
  */
-function revisionDiaria_() {
+function revisionDiaria_(que) {
   const inicio = Date.now();
   const problemas = [];
 
   let seguimiento = { precios: [], stock: [], sinRevisar: 0 };
   try {
-    seguimiento = revisarSeguimiento_();
+    if (que.seguimiento) seguimiento = revisarSeguimiento_();
   } catch (err) {
     console.error('Revisión de Siguiendo: ' + err.message);
     problemas.push('No pude revisar los productos que seguís (' + err.message + ').');
@@ -793,7 +818,7 @@ function revisionDiaria_() {
 
   let favoritos = { ofertas: [], apariciones: [], sinRevisar: 0, fallas: [] };
   try {
-    favoritos = revisarFavoritos_(inicio + LIMITE_REVISION_MS);
+    if (que.vigilancia) favoritos = revisarFavoritos_(inicio + LIMITE_REVISION_MS);
   } catch (err) {
     console.error('Revisión de la vigilancia: ' + err.message);
     problemas.push('No pude revisar la vigilancia de precios (' + err.message + ').');
@@ -828,7 +853,7 @@ function revisionDiaria_() {
 
   // Va al final y aislado: si el mantenimiento falla, los avisos ya salieron.
   try {
-    mantenerHistorial_(new Date());
+    if (que.seguimiento) mantenerHistorial_(new Date());
   } catch (err) {
     console.error('Mantenimiento del historial: ' + err.message);
   }
@@ -1381,20 +1406,22 @@ function pesos_(n) {
 
 
 function activarRevisionDiaria() {
-  // Primero borramos triggers viejos de esta función, para no duplicar
+  const funciones = ['revisarFavoritosYAlertar', FUNCION_VIGILANCIA];
+  // Primero se borran TODOS los disparadores de las dos revisiones, para no duplicar
+  let borrados = 0;
   ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'revisarFavoritosYAlertar') {
+    if (funciones.indexOf(t.getHandlerFunction()) !== -1) {
       ScriptApp.deleteTrigger(t);
+      borrados++;
     }
   });
 
-  ScriptApp.newTrigger('revisarFavoritosYAlertar')
-    .timeBased()
-    .everyDays(1)
-    .atHour(9) // corre todos los días a las 9am
-    .create();
+  // Separadas por dos horas: cada disparador puede correr en cualquier momento de su hora
+  ScriptApp.newTrigger('revisarFavoritosYAlertar').timeBased().everyDays(1).atHour(9).create();
+  ScriptApp.newTrigger(FUNCION_VIGILANCIA).timeBased().everyDays(1).atHour(11).create();
 
-  Logger.log('Listo, se activó la revisión diaria a las 9am.');
+  Logger.log('Disparadores anteriores borrados: ' + borrados + '. Quedaron dos: ' +
+             'Siguiendo entre las 9 y las 10, Vigilancia entre las 11 y las 12.');
 }
 
 function obtenerUltimaAlerta_(query) {

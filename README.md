@@ -132,8 +132,8 @@ Al lado de cada búsqueda vigilada se muestra el precio de la última medición.
 el objetivo que quedó por encima del precio de mercado: esa búsqueda deja de avisar oportunidades
 y pasa a avisar cada cambio de precio.
 
-Las dos cosas las revisa el mismo disparador diario, `revisarFavoritosYAlertar`, a las 9 de la
-mañana. Desde la pantalla se puede forzar la revisión de los productos seguidos con "Actualizar
+Cada una tiene su disparador diario: `revisarFavoritosYAlertar` revisa Siguiendo cerca de las 9 y
+`revisarVigilanciaYAlertar` revisa la Vigilancia cerca de las 11. Desde la pantalla se puede forzar la revisión de los productos seguidos con "Actualizar
 ahora"; ese camino **no** consume la alerta, así que el mail de las 9 sale igual.
 
 De cada producto seguido se guarda el precio de entrada, el actual, el de la revisión anterior,
@@ -202,8 +202,10 @@ puede borrar a mano cuando se quiera.
 
 ### Cómo funciona el mail
 
-La revisión diaria (`revisarFavoritosYAlertar`, a las 9) hace tres cosas en este orden: revisa los
-productos seguidos, revisa las búsquedas guardadas, y manda **un solo mail** con todo.
+Son dos corridas separadas, para que cada una tenga sus 6 minutos: la de las 9 revisa los productos
+seguidos y la de las 11 las búsquedas guardadas. Cada una manda su mail si tiene algo que avisar.
+`activarRevisionDiaria()` crea los dos disparadores (y borra duplicados); mientras no se haya
+ejecutado, la corrida de las 9 revisa las dos cosas.
 
 La regla importante: **primero se manda el mail y recién después se anota que los avisos salieron**
 (`confirmarAvisos_`: apaga el 🔔 de un solo uso, guarda el precio avisado, marca las búsquedas que
@@ -211,8 +213,7 @@ aparecieron). Si el envío falla, o el script se corta por el límite de 6 minut
 anotado y mañana se vuelve a intentar. Antes se anotaba durante la revisión, y un mail caído
 dejaba el aviso como enviado sin haber salido nunca.
 
-- Una parte que falla no tira abajo a la otra: si se cae la vigilancia de precios, igual sale el
-  mail de los productos seguidos, con una sección "La revisión tuvo problemas" que dice qué.
+- Lo que no se pudo revisar sale en el mail, en una sección "La revisión tuvo problemas".
 - El aviso de precio se **rearma** cuando el producto deja de cumplir el objetivo: si sube y
   vuelve a bajar al mismo precio, avisa de nuevo.
 - Hay un candado: dos corridas a la vez (un disparador duplicado) no mandan el mismo mail dos veces.
@@ -232,7 +233,7 @@ dejaba el aviso como enviado sin haber salido nunca.
 3. Implementar como aplicación web.
 
 Los mails de alerta llegan a la cuenta dueña del script, la que crea el disparador diario
-`revisarFavoritosYAlertar`. No hay ninguna dirección escrita en el código.
+`activarRevisionDiaria`. No hay ninguna dirección escrita en el código.
 
 **Al actualizar hay que crear una versión nueva** (Implementar → Gestionar implementaciones →
 lápiz → Versión: Nueva). Guardar sin crear versión deja la web app sirviendo el código viejo.
