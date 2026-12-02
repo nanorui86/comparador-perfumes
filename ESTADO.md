@@ -65,8 +65,8 @@ como "West Import" y sin botones de compra; arreglado en la 68 (`antes` en `SITE
 con su mail. En Ejecuciones había dos corridas de la función vieja la misma mañana (133 s y 334 s):
 indica un disparador duplicado.
 
-**Falta (usuario):** ejecutar `activarRevisionDiaria` una vez desde el editor y mirar que en
-**Activadores** queden exactamente dos filas. Hasta entonces la corrida vieja revisa las dos cosas.
+**Activado el 2/12/2026:** el usuario ejecutó `activarRevisionDiaria` y confirmó que quedaron los
+dos activadores. Si vuelve el aviso de "quedaron sin revisar", mirar las duraciones en Ejecuciones.
 
 ## Pendiente
 
