@@ -33,7 +33,7 @@ las conversaciones no lo son.
 - Los avisos se confirman después de mandar el mail, nunca antes.
 - La columna `Orden` de `Seguimiento` guarda el orden de arrastre.
 
-## Búsquedas guardadas sin revisar (diagnóstico del 2/12/2026, sin arreglar)
+## Búsquedas guardadas sin revisar (2/12/2026, mejorado, tiempo todavía justo)
 
 Llegó un mail de la revisión: "Se acabó el tiempo y 5 búsquedas guardadas quedaron sin revisar".
 Confirma que la revisión y el mail funcionan. La causa, leída en el código (falta confirmar con
@@ -60,7 +60,8 @@ hace más que no se revisa (columna `Última revisión` de `Favoritos`) y el asu
 como "West Import" y sin botones de compra; arreglado en la 68 (`antes` en `SITES`, `esParis` en
 `Index.html`).
 
-Propuesto, esperando decisión: disparador propio para Vigilancia a otra hora.
+Propuesto, esperando decisión: disparador propio para Vigilancia a otra hora (habría que correr una
+vez la función que crea los disparadores, desde el editor).
 
 ## Pendiente
 
