@@ -50,8 +50,12 @@ primera vez que llega este aviso. O sea que ese día solo entró 1 de 6 búsqued
 habitual: probablemente una corrida lenta (alguna tienda demorando). Si se repite, aplicar lo
 propuesto.
 
-Propuesto, esperando decisión: disparador propio para Vigilancia a otra hora; empezar por las que
-hace más que no se revisan; poner "Comparador de perfumes" en el asunto del mail.
+**Hecho el 2/12/2026** (falta pegar `Code.gs` y crear versión nueva): Vigilancia empieza por la
+búsqueda que hace más que no se revisa (columna `Última revisión` de `Favoritos`) y el asunto del
+mail dice "Comparador de perfumes". No hace falta repetir `activarRevisionDiaria()`.
+
+Pendiente: el usuario mira en **Ejecuciones** cuánto duran las corridas. Solo si suelen durar 5
+minutos o más, darle a Vigilancia un disparador propio a otra hora.
 
 ## Pendiente
 

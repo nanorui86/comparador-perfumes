@@ -465,7 +465,7 @@ function migrarCarritoASeguimiento_(ss, segSheet) {
 }
 
 const COLUMNAS_FAVORITOS = ['Búsqueda', 'Precio objetivo', 'Fecha agregado',
-                            'Última alerta enviada', 'Tenía resultados'];
+                            'Última alerta enviada', 'Tenía resultados', 'Última revisión'];
 
 /** Amplía las planillas viejas, que tenían solo las cuatro primeras columnas. */
 function asegurarColumnasFavoritos_(sheet) {
@@ -802,7 +802,7 @@ function revisionDiaria_() {
   if (favoritos.sinRevisar) {
     problemas.push('Se acabó el tiempo y ' + favoritos.sinRevisar +
                    (favoritos.sinRevisar === 1 ? ' búsqueda guardada quedó' : ' búsquedas guardadas quedaron') +
-                   ' sin revisar; las mira la próxima vez.');
+                   ' sin revisar; van primero la próxima vez.');
   }
 
   const alertas = {
@@ -875,7 +875,7 @@ function probarMail() {
 }
 
 function revisarFavoritos_(limite) {
-  const favoritos = listarFavoritos();
+  const favoritos = ordenarPorRevision_(listarFavoritos());
   if (favoritos.length === 0) return { ofertas: [], apariciones: [], sinRevisar: 0, fallas: [] };
 
   const ahora = new Date();
@@ -889,6 +889,9 @@ function revisarFavoritos_(limite) {
     // Una búsqueda que falla (o que no llega por tiempo) no puede tirar abajo a las
     // demás: se anota y se sigue.
     if (limite && Date.now() > limite) { sinRevisar++; return; }
+    // Se anota antes de buscar: si esta búsqueda falla o corta la corrida, mañana
+    // igual les toca primero a las otras.
+    anotarRevision_(fav.query, new Date());
     try {
       revisarUnFavorito_(fav, ahora, alertas, apariciones, paraHistorial);
     } catch (err) {
@@ -899,6 +902,28 @@ function revisarFavoritos_(limite) {
 
   anotarHistorial_(paraHistorial);
   return { ofertas: alertas, apariciones: apariciones, sinRevisar: sinRevisar, fallas: fallas };
+}
+
+/** Primero las que hace más que no se revisan (las nunca revisadas, antes que todas). */
+function ordenarPorRevision_(favoritos) {
+  const data = obtenerSheet_().getSheetByName('Favoritos').getDataRange().getValues();
+  const revisada = {};
+  for (let i = 1; i < data.length; i++) {
+    revisada[String(data[i][0]).toLowerCase()] = data[i][5] ? new Date(data[i][5]).getTime() : 0;
+  }
+  const cuando = function (fav) { return revisada[String(fav.query).toLowerCase()] || 0; };
+  return favoritos.slice().sort(function (a, b) { return cuando(a) - cuando(b); });
+}
+
+function anotarRevision_(query, fecha) {
+  const sheet = obtenerSheet_().getSheetByName('Favoritos');
+  const data = sheet.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]).toLowerCase() === String(query).toLowerCase()) {
+      sheet.getRange(i + 1, 6).setValue(fecha);
+      break;
+    }
+  }
 }
 
 function revisarUnFavorito_(fav, ahora, alertas, apariciones, paraHistorial) {
@@ -1325,7 +1350,7 @@ function enviarEmailAlertas_(alertas) {
 
   MailApp.sendEmail({
     to: emailAlertas_(),
-    subject: '🧴 ' + asuntoAlertas_(alertas),
+    subject: '🧴 Comparador de perfumes: ' + asuntoAlertas_(alertas),
     body: partes.join(SEPARADOR_2) + NL,
   });
 }

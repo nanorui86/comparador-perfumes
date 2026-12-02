@@ -218,6 +218,9 @@ dejaba el aviso como enviado sin haber salido nunca.
 - Hay un candado: dos corridas a la vez (un disparador duplicado) no mandan el mismo mail dos veces.
 - Los tiempos se reparten: 3 minutos para consultar tiendas, hasta 4,5 para confirmar stock en
   fichas, hasta 5,5 para escribir. Lo que no llega se hace la próxima vez, ordenado por prioridad.
+- Las búsquedas guardadas se revisan empezando por la que hace más que no se mira (columna
+  `Última revisión` de `Favoritos`): si el tiempo no alcanza, no quedan afuera siempre las mismas.
+- El asunto de los mails empieza con "Comparador de perfumes".
 - `probarMail()` manda un mail de prueba y dice cuánta cuota de envíos queda: sirve para comprobar
   permisos y destinatario sin esperar a las 9.
 
