@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 30/10/2026. Este archivo es la fuente de verdad para retomar el trabajo:
+Última actualización: 02/12/2026. Este archivo es la fuente de verdad para retomar el trabajo:
 las conversaciones no lo son.
 
 ## Dónde está cada cosa
@@ -31,6 +31,22 @@ las conversaciones no lo son.
 - "No se sabe" nunca borra un "sin stock" ni dispara un aviso.
 - Los avisos se confirman después de mandar el mail, nunca antes.
 - La columna `Orden` de `Seguimiento` guarda el orden de arrastre.
+
+## Búsquedas guardadas sin revisar (diagnóstico del 2/12/2026, sin arreglar)
+
+Llegó un mail de la revisión: "Se acabó el tiempo y 5 búsquedas guardadas quedaron sin revisar".
+Confirma que la revisión y el mail funcionan. La causa, leída en el código (falta confirmar con
+las duraciones en **Ejecuciones** y la cantidad total de búsquedas guardadas):
+
+- Siguiendo y Vigilancia comparten la misma corrida: Siguiendo va primero y puede usar casi todo
+  el tiempo; a Vigilancia le queda lo que sobre hasta los 320 s.
+- `revisarFavoritos_` recorre siempre en el mismo orden: si no alcanza, quedan afuera siempre las
+  mismas, así que "se vuelve a intentar mañana" no garantiza que se revisen.
+- El tope se mira antes de empezar cada búsqueda: una que arranca cerca de los 320 s puede pasar
+  los 6 minutos y cortar la corrida antes del mail.
+
+Propuesto, esperando decisión: disparador propio para Vigilancia a otra hora; empezar por las que
+hace más que no se revisan; poner "Comparador de perfumes" en el asunto del mail.
 
 ## Pendiente
 
